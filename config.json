@@ -1,0 +1,39 @@
+{
+  "app": {
+    "name": "golang-clean"
+  },
+  "web": {
+    "port": 3000,
+    "prefork": false
+  },
+  "log": {
+    "level": 6
+  },
+  "database": {
+    "host": "localhost",
+    "port": 5432,
+    "name": "golang_clean",
+    "sslmode": "disable",
+    "pool": {
+      "idle": 10,
+      "max": 100,
+      "lifetime": 300
+    }
+  },
+  "kafka": {
+    "bootstrap": {
+      "servers": "localhost:9092"
+    },
+    "group": {
+      "id": "golang-clean"
+    },
+    "auto": {
+      "offset": {
+        "reset": "earliest"
+      }
+    },
+    "producer": {
+      "enabled": false
+    }
+  }
+}

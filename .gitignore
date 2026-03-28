@@ -1,0 +1,12 @@
+.idea
+.env
+bin/
+vendor/
+tmp/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out

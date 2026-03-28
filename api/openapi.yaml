@@ -1,0 +1,200 @@
+openapi: 3.0.3
+info:
+  title: Golang Clean Architecture API
+  description: Starter template API with User/Auth endpoints
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+    description: Local development
+
+paths:
+  /api/users:
+    post:
+      tags: [User]
+      summary: Register a new user
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterUserRequest"
+      responses:
+        "201":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserWebResponse"
+        "400":
+          description: Validation error
+        "409":
+          description: Email already registered
+    delete:
+      tags: [User]
+      summary: Logout current user
+      operationId: logoutUser
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoolWebResponse"
+        "401":
+          description: Unauthorized
+
+  /api/users/_login:
+    post:
+      tags: [User]
+      summary: Login with email and password
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginUserRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserWebResponse"
+        "401":
+          description: Invalid credentials
+
+  /api/users/_current:
+    get:
+      tags: [User]
+      summary: Get current user profile
+      operationId: getCurrentUser
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserWebResponse"
+        "401":
+          description: Unauthorized
+    patch:
+      tags: [User]
+      summary: Update current user profile
+      operationId: updateCurrentUser
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserWebResponse"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+
+  schemas:
+    RegisterUserRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          example: John Doe
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          example: john@example.com
+        password:
+          type: string
+          minLength: 6
+          maxLength: 100
+          example: secret123
+
+    LoginUserRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: john@example.com
+        password:
+          type: string
+          example: secret123
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          example: John Updated
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          example: john.updated@example.com
+        password:
+          type: string
+          minLength: 6
+          maxLength: 100
+
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        token:
+          type: string
+        created_at:
+          type: integer
+          format: int64
+        updated_at:
+          type: integer
+          format: int64
+
+    UserWebResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/UserResponse"
+        errors:
+          type: string
+
+    BoolWebResponse:
+      type: object
+      properties:
+        data:
+          type: boolean
+        errors:
+          type: string
